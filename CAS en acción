@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAS en acción</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #f1f5f9;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 24px 16px 10px;
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 1px;
+    }
+
+    .profile-tab {
+      text-align: center;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      padding: 14px 0;
+      margin: 10px 20px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .profile-tab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.35);
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 30px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .day {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      border-radius: 16px;
+      padding: 34px 24px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 140px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .day:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+
+    .day.active {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      font-weight: bold;
+      box-shadow: 0 20px 45px rgba(99,102,241,0.6);
+    }
+
+    .day-number {
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .content {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      margin: 30px auto;
+      padding: 30px;
+      max-width: 900px;
+      min-height: 220px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .editable-text {
+      background: rgba(255,255,255,0.1);
+      color: #f1f5f9;
+      padding: 10px;
+      border-radius: 8px;
+      min-height: 100px;
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 12px 20px;
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      font-size: 15px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(99,102,241,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>CAS en acción</h1>
+
+  <div class="profile-tab" id="profileTab">Perfil del alumno</div>
+
+  <div class="calendar" id="calendar"></div>
+  <div class="content" id="content"></div>
+
+  <script>
+    const profileTab = document.getElementById('profileTab');
+    const contentContainer = document.getElementById('content');
+
+    const panels = [];
+
+    const startYear = 2025;
+    const startMonth = 8; // Septiembre (0 = Enero)
+
+    const monthNames = [
+      'Enero','Febrero','Marzo','Abril','Mayo','Junio',
+      'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'
+    ];
+
+    const meses = [];
+    const wordLinks = [];
+    for (let i = 0; i < 18; i++) {
+      const date = new Date(startYear, startMonth + i, 1);
+      const mes = monthNames[date.getMonth()];
+      const año = date.getFullYear();
+      meses.push(`${mes} ${año}`);
+      // Enlazar Google Docs para Septiembre 2025, resto vacíos
+      if (mes === 'Septiembre' && año === 2025) {
+        wordLinks.push('https://docs.google.com/document/d/1e5LoGYEa8n-BTH1YVsQzScwaxjUfO8XLVIe6-N1Hb6E/edit?usp=sharing');
+      } else {
+        wordLinks.push('');
+      }
+    }
+
+    // Crear panel de perfil
+    const profilePanel = document.createElement('div');
+    profilePanel.className = 'panel';
+    profilePanel.innerHTML = `
+      <h2>Perfil del alumno</h2>
+      <p class="editable-text" contenteditable="true">Aquí puedes escribir y modificar la información del alumno.</p>
+    `;
+    contentContainer.appendChild(profilePanel);
+
+    profileTab.addEventListener('click', () => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      profilePanel.classList.add('active');
+    });
+
+    const calendar = document.getElementById('calendar');
+
+    for (let i = 0; i < 18; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'day';
+      cell.innerHTML = `<div class="day-number">${meses[i]}</div>`;
+      calendar.appendChild(cell);
+
+      const panel = document.createElement('div');
+      panel.className = 'panel';
+      panel.innerHTML = `
+        <h2>${meses[i]}</h2>
+        <p>Contenido interactivo del mes ${meses[i]}.</p>
+        ${wordLinks[i] ? '<button class="open-word">Abrir Documento</button>' : ''}
+      `;
+      contentContainer.appendChild(panel);
+
+      panels.push({ cell, panel });
+
+      cell.addEventListener('click', () => {
+        panels.forEach(p => p.panel.classList.remove('active'));
+        profilePanel.classList.remove('active');
+        panel.classList.add('active');
+      });
+
+      if (wordLinks[i]) {
+        panel.querySelector('.open-word').addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.open(wordLinks[i], '_blank');
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>
